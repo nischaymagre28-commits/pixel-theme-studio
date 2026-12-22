@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PixelTheme Studio</string>
+    <string name="widget_clock_name">PixelTheme Clock</string>
+    <string name="widget_glance_name">PixelTheme At a Glance</string>
+    <string name="widget_clock_desc">Expressive Material You clock widget synced with your active PixelTheme Studio theme.</string>
+    <string name="widget_glance_desc">Theme-synced date, battery, and quick-launch pill widget for Pixel 10a.</string>
+</resources>

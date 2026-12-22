@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelTheme Studio — Google Pixel 10a Theme Store</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pixel-frame {
+      width: 286px;
+      height: 616px;
+      border-radius: 42px;
+      padding: 10px;
+      background: linear-gradient(145deg, #27292e, #121316);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.38), inset 0 1px 1px rgba(255,255,255,0.16);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .pixel-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 33px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #111;
+    }
+    .pixel-camera {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #24304a 0%, #050507 65%);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 0 2px #090a0d;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+    }
+    .icon-shape-circle { border-radius: 50%; }
+    .icon-shape-squircle { border-radius: 30%; }
+    .icon-shape-rounded { border-radius: 22%; }
+    .icon-shape-teardrop { border-radius: 50% 50% 50% 14%; }
+    .icon-shape-pill { border-radius: 42% / 50%; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .swatch-btn { transition: transform 0.15s ease; }
+    .swatch-btn:hover { transform: scale(1.08); }
+    .theme-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .theme-card:hover { transform: translateY(-2px); }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(128,128,128,0.35); border-radius: 8px; }
+    .range-slider { accent-color: var(--primary); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-full">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brandDot" class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 shadow-sm" style="background:linear-gradient(135deg,#7C69C4,#4B8DF8)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="2.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="3.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="3.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">PixelTheme Studio</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">Google Pixel 10a · Android 16 Material 3 Expressive</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnDownloadWall" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">
+          Save 1080×2424 PNG
+        </button>
+        <button id="btnApplyToast" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shadow-sm">
+          Apply Theme
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-6 items-start">
+
+      <!-- Left Column: Live Pixel 10a Home Screen Simulator -->
+      <aside class="flex flex-col items-center gap-3 lg:sticky lg:top-[76px]">
+        <div class="pixel-frame">
+          <div class="pixel-screen" id="pixelScreen">
+            <canvas id="wallpaperCanvas" width="540" height="1212" class="absolute inset-0 w-full h-full object-cover"></canvas>
+            <div id="dimOverlay" class="absolute inset-0 pointer-events-none transition-opacity duration-200" style="background:#000;opacity:0.12"></div>
+            <div class="pixel-camera"></div>
+
+            <!-- Status bar -->
+            <div id="statusBar" class="relative z-20 flex items-center justify-between px-5 pt-2.5 pb-1 text-[11px] font-semibold">
+              <span id="statusTime">10:08</span>
+              <div class="flex items-center gap-1.5 opacity-95">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0-6c3.03 0 5.78 1.23 7.76 3.22l-1.41 1.41A8.95 8.95 0 0012 14a8.95 8.95 0 00-6.35 2.63l-1.41-1.41A10.95 10.95 0 0112 12zm0-6c4.69 0 8.94 1.9 12 4.98l-1.42 1.42A14.94 14.94 0 0012 8C7.86 8 4.11 9.68 1.42 12.4L0 10.98A16.94 16.94 0 0112 6z"/></svg>
+                <span class="text-[10px]">5G</span>
+                <svg width="13" height="10" viewBox="0 0 24 14" fill="currentColor"><rect x="1" y="2" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="3.5" y="4.5" width="13" height="5" rx="1"/><rect x="21" y="5" width="2" height="4" rx="0.8"/></svg>
+              </div>
+            </div>
+
+            <!-- Home Content -->
+            <div class="relative z-20 flex-1 flex flex-col px-3.5 pt-2 pb-2 min-h-0">
+              <!-- At a Glance widget -->
+              <div id="glanceWidget" class="px-2 py-1.5 mb-2 transition-all duration-200">
+                <div id="glanceTitle" class="text-[13px] font-semibold leading-tight tracking-tight">Tue, Dec 22</div>
+                <div id="glanceSub" class="text-[10.5px] opacity-85 flex items-center gap-1.5 mt-0.5">
+                  <span id="glanceWeather">☀ 24°C · Bengaluru</span>
+                  <span id="glanceBattery">· 86%</span>
+                </div>
+              </div>
+
+              <!-- Clock Widget -->
+              <div id="clockWidgetContainer" class="mb-auto mt-1 flex justify-center transition-all duration-200"></div>
+
+              <!-- Home App Grid -->
+              <div id="homeGrid" class="grid gap-y-2.5 gap-x-1.5 mt-auto mb-3 pt-2"></div>
+
+              <!-- Dock -->
+              <div id="dockContainer" class="px-2 py-2 mb-2 grid grid-cols-4 gap-2 transition-all duration-200"></div>
+
+              <!-- Pixel Search Bar -->
+              <div id="searchBar" class="mx-0.5 mb-2 h-10 px-3 flex items-center justify-between transition-all duration-200">
+                <div class="flex items-center gap-2">
+                  <span id="googleG" class="text-sm font-extrabold">G</span>
+                  <span id="searchPlaceholder" class="text-[11px] opacity-75">Search</span>
+                </div>
+                <div class="flex items-center gap-2.5 opacity-85">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V21h2v-3.08A7 7 0 0019 11h-2z"/></svg>
+                  <svg id="aiModeIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                </div>
+              </div>
+
+              <!-- Gesture Handle -->
+              <div class="flex justify-center pt-0.5 pb-1">
+                <div id="gesturePill" class="w-24 h-1 rounded-full opacity-75"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center space-y-0.5">
+          <div id="previewThemeCaption" class="text-xs font-semibold text-[var(--foreground)]">Lavender Dew · Dark</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Live 20:9 Preview · 1080×2424 Actua pOLED</div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Tabbed Theme Store Studio -->
+      <section class="min-w-0 space-y-4">
+        <!-- Navigation Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+          <button data-tab="store" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition">Theme Store</button>
+          <button data-tab="creator" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition">Create Theme</button>
+          <button data-tab="icons" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition">Icons &amp; Widgets</button>
+          <button data-tab="launcher" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition">Launcher Settings</button>
+        </div>
+
+        <!-- TAB 1: THEME STORE -->
+        <div id="tab-store" class="tab-panel space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="categoryChips"></div>
+            <input id="themeSearch" type="search" placeholder="Search themes..." class="px-3 py-1.5 rounded-full text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:ring-2 focus:ring-[var(--primary)] w-full sm:w-48" />
+          </div>
+
+          <div id="themesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+          <div id="myThemesSection" class="space-y-3 pt-2 hidden">
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+              <h2 class="text-sm font-bold">My Custom Themes</h2>
+              <button id="btnImportJson" class="text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer">Import JSON</button>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+            <div id="myThemesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: THEME CREATOR -->
+        <div id="tab-creator" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <div>
+                <h2 class="text-sm font-bold">Custom Theme Studio</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Apna khud ka Pixel 10a theme design karein aur preview dekhein</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btnExportJson" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] hover:opacity-80 cursor-pointer">Export JSON</button>
+                <button id="btnSaveTheme" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">Save Theme</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="space-y-1.5 text-xs">
+                <span class="font-semibold">Theme Name</span>
+                <input id="customName" type="text" value="My Pixel Mix" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none" />
+              </label>
+              <div class="space-y-1.5 text-xs">
+                <span class="font-semibold block">Surface Mode</span>
+                <div class="grid grid-cols-3 gap-1.5" id="surfaceModeButtons">
+                  <button data-mode="light" class="mode-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">Light</button>
+                  <button data-mode="dark" class="mode-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">Dark</button>
+                  <button data-mode="amoled" class="mode-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">AMOLED</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <span class="font-semibold block">Quick Material You Seed Palettes</span>
+              <div class="flex flex-wrap gap-2" id="seedSwatches"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-xs">
+              <label class="space-y-1.5 bg-[var(--background)] p-2.5 rounded-xl border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block">Primary</span>
+                <div class="flex items-center gap-2">
+                  <input id="colorPrimary" type="color" class="w-8 h-8 rounded-lg" />
+                  <span id="hexPrimary" class="font-mono text-[11px] uppercase"></span>
+                </div>
+              </label>
+              <label class="space-y-1.5 bg-[var(--background)] p-2.5 rounded-xl border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block">Secondary</span>
+                <div class="flex items-center gap-2">
+                  <input id="colorSecondary" type="color" class="w-8 h-8 rounded-lg" />
+                  <span id="hexSecondary" class="font-mono text-[11px] uppercase"></span>
+                </div>
+              </label>
+              <label class="space-y-1.5 bg-[var(--background)] p-2.5 rounded-xl border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block">Accent</span>
+                <div class="flex items-center gap-2">
+                  <input id="colorAccent" type="color" class="w-8 h-8 rounded-lg" />
+                  <span id="hexAccent" class="font-mono text-[11px] uppercase"></span>
+                </div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="space-y-1.5">
+                <span class="font-semibold block">Wallpaper Style</span>
+                <select id="wallStyle" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none">
+                  <option value="aurora">Aurora Flow (Material Expressive)</option>
+                  <option value="blobs">Expressive Organic Blobs</option>
+                  <option value="horizon">Minimal Horizon Glow</option>
+                  <option value="rings">AMOLED Concentric Rings</option>
+                  <option value="waves">Layered Ribbon Waves</option>
+                  <option value="solid">Studio Gradient Minimal</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <span class="font-semibold block">Clock Widget Style</span>
+                <select id="clockStyle" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none">
+                  <option value="stacked">Stacked Expressive (Pixel 10a)</option>
+                  <option value="pill">Digital Glass Pill</option>
+                  <option value="minimal">Minimal Thin</option>
+                  <option value="analog">Analog Material Ring</option>
+                  <option value="none">Hidden</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <span class="font-semibold block">Icon Shape</span>
+              <div class="flex flex-wrap gap-2" id="iconShapeButtons"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <label class="space-y-1.5">
+                <div class="flex justify-between"><span class="font-semibold">Widget / Bar Radius</span><span id="radiusVal" class="font-mono">24dp</span></div>
+                <input id="cornerRadius" type="range" min="8" max="32" value="24" class="w-full range-slider" />
+              </label>
+              <label class="space-y-1.5">
+                <div class="flex justify-between"><span class="font-semibold">Wallpaper Dim Overlay</span><span id="dimVal" class="font-mono">12%</span></div>
+                <input id="dimSlider" type="range" min="0" max="60" value="12" class="w-full range-slider" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ICONS & WIDGETS -->
+        <div id="tab-icons" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Material You Tonal Palette</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Android 16 Monet engine preview for your active wallpaper</p>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">Tap to copy</span>
+            </div>
+            <div id="paletteStrip" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Themed Icon Pack Preview</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Real Android app me ye icons pinned shortcuts ke through official Pixel Launcher pe lagte hain</p>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                <input id="toggleThemedIcons2" type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+                Themed Monochrome
+              </label>
+            </div>
+            <div id="iconsGallery" class="grid grid-cols-4 sm:grid-cols-6 gap-3 pt-1"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-bold">Included Home Screen Widgets</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Ye dono widgets Android APK me real AppWidget hain — theme apply karte hi Pixel Launcher home screen pe automatically update ho jaate hain.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="widgetShowcase"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: LAUNCHER SETTINGS -->
+        <div id="tab-launcher" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="border-b border-[var(--border)] pb-3">
+              <h2 class="text-sm font-bold">Google Pixel Launcher Interface Settings</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Har toggle live Pixel 10a preview update karta hai. Real APK me ye settings seedhe Android 16 ke official pages open karti hain.</p>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <span class="font-semibold block">Home Screen App Grid</span>
+              <div class="grid grid-cols-4 gap-2" id="gridSizeButtons">
+                <button data-grid="5x5" class="grid-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">5×5</button>
+                <button data-grid="4x5" class="grid-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">4×5</button>
+                <button data-grid="4x4" class="grid-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">4×4</button>
+                <button data-grid="3x3" class="grid-btn py-2 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">3×3</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="launcherToggles"></div>
+          </div>
+
+          <!-- Compatibility Honesty Box -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-bold">Stock Pixel 10a Compatibility (Honest Guide)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-bold text-[var(--success)]">Direct Apply (No Root)</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+                  <li>1080×2424 Wallpaper (Home / Lock / Both)</li>
+                  <li>Material You (Monet) color trigger</li>
+                  <li>Custom Clock &amp; At a Glance Widgets</li>
+                  <li>Themed Icon Pinned Shortcuts</li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-bold text-[var(--warning)]">Opens Official Pixel Menu</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+                  <li>Wallpaper &amp; Style (Monet / Contrast)</li>
+                  <li>Home Grid (5×5 / 4×4 / etc.)</li>
+                  <li>At a Glance &amp; Search AI Mode</li>
+                  <li>Native Themed Icons Toggle</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Power User ADB Commands -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">Power-User ADB Commands (Optional, No Root)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">120Hz Actua display pe fast animations aur UI scaling ke liye copy karein</p>
+            </div>
+            <div id="adbList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast px-4 py-2 rounded-full text-xs font-semibold bg-[var(--foreground)] text-[var(--background)] shadow-lg"></div>
+
+  <script>
+    const PRESET_THEMES = [
+      { id:'lavender-dew', name:'Lavender Dew', category:'Material You', mode:'dark', primary:'#B8A4FF', secondary:'#7D68C8', accent:'#E6C8FF', wallStyle:'aurora', clockStyle:'stacked', iconShape:'circle', radius:24, dim:12 },
+      { id:'obsidian-amoled', name:'Obsidian AMOLED', category:'AMOLED', mode:'amoled', primary:'#64B5F6', secondary:'#1B3A5C', accent:'#90CAF9', wallStyle:'rings', clockStyle:'minimal', iconShape:'squircle', radius:22, dim:18 },
+      { id:'mint-breeze', name:'Mint Breeze', category:'Material You', mode:'dark', primary:'#6AD6B4', secondary:'#2B7A67', accent:'#C4F5E5', wallStyle:'blobs', clockStyle:'stacked', iconShape:'circle', radius:26, dim:10 },
+      { id:'sunset-terracotta', name:'Sunset Terracotta', category:'Warm', mode:'dark', primary:'#FF9F7A', secondary:'#A64D35', accent:'#FFD5C2', wallStyle:'horizon', clockStyle:'pill', iconShape:'teardrop', radius:24, dim:14 },
+      { id:'porcelain-light', name:'Porcelain Light', category:'Light', mode:'light', primary:'#46669E', secondary:'#95B0E0', accent:'#2A426E', wallStyle:'waves', clockStyle:'stacked', iconShape:'circle', radius:24, dim:0 },
+      { id:'cobalt-depth', name:'Cobalt Depth', category:'Minimal', mode:'dark', primary:'#5E9EFF', secondary:'#224785', accent:'#B8D5FF', wallStyle:'waves', clockStyle:'analog', iconShape:'rounded', radius:20, dim:12 },
+      { id:'matcha-minimal', name:'Matcha Minimal', category:'Light', mode:'light', primary:'#527958', secondary:'#A3C2A6', accent:'#2D4A31', wallStyle:'blobs', clockStyle:'pill', iconShape:'squircle', radius:26, dim:0 },
+      { id:'cyber-midnight', name:'Cyber Midnight', category:'AMOLED', mode:'amoled', primary:'#4CE0D2', secondary:'#285978', accent:'#FFD166', wallStyle:'aurora', clockStyle:'stacked', iconShape:'pill', radius:16, dim:16 }
+    ];
+
+    const SEED_SWATCHES = [
+      { label:'Pixel Lavender', p:'#B8A4FF', s:'#7D68C8', a:'#E6C8FF' },
+      { label:'Ocean Blue', p:'#64B5F6', s:'#245994', a:'#BEE0FF' },
+      { label:'Sage Mint', p:'#76D2A8', s:'#2D6E55', a:'#C8F5DE' },
+      { label:'Terracotta', p:'#FF9F7A', s:'#A14D35', a:'#FFD4C2' },
+      { label:'Buttercup', p:'#F5C663', s:'#8F6722', a:'#FFE8B3' },
+      { label:'Rose Quartz', p:'#F49FB5', s:'#99435B', a:'#FFD2DE' }
+    ];
+
+    const APPS = [
+      { name:'Phone', glyph:'M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z', brand:'#34A853', dot:true },
+      { name:'Messages', glyph:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z', brand:'#4285F4', dot:true },
+      { name:'Chrome', glyph:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 6a4 4 0 110 8 4 4 0 010-8z', brand:'#EA4335', dot:false },
+      { name:'Camera', glyph:'M9 3L7.2 5H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.2L15 3H9zm3 14a4.5 4.5 0 110-9 4.5 4.5 0 010 9z', brand:'#5F6368', dot:false },
+      { name:'Photos', glyph:'M12 2c2 0 3.5 1.8 3.5 4 0 1.5-.6 2.9-1.5 4 2.2 0 4 1.5 4 3.5S16.2 17 14 17c-1.5 0-2.9-.6-4-1.5 0 2.2-1.5 4-3.5 4S3 17.7 3 15.5c0-1.5.6-2.9 1.5-4-2.2 0-4-1.5-4-3.5S2.3 4.5 4.5 4.5', brand:'#FBBC04', dot:false },
+      { name:'Maps', glyph:'M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z', brand:'#34A853', dot:false },
+      { name:'Gmail', glyph:'M4 6l8 5 8-5v12H4V6zm0-2h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z', brand:'#EA4335', dot:true },
+      { name:'YouTube', glyph:'M21 8s-.2-1.5-.8-2.2c-.8-.8-1.6-.8-2-.9C15.5 4.7 12 4.7 12 4.7s-3.5 0-6.2.2c-.4 0-1.2.1-2 .9C3.2 6.5 3 8 3 8S2.8 9.8 2.8 11.5v1.6c0 1.7.2 3.5.2 3.5s.2 1.5.8 2.2c.8.8 1.8.8 2.2.9 1.6.2 6 .2 6 .2s3.5 0 6.2-.2c.4 0 1.2-.1 2-.9.6-.7.8-2.2.8-2.2s.2-1.8.2-3.5v-1.6C21.2 9.8 21 8 21 8zM10 15V9l5 3-5 3z', brand:'#FF0000', dot:false },
+      { name:'Settings', glyph:'M19.4 13a7.7 7.7 0 000-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 00-1.7 1l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 000 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 001.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 001.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z', brand:'#607D8B', dot:false },
+      { name:'Files', glyph:'M4 4h6l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z', brand:'#4285F4', dot:false },
+      { name:'Clock', glyph:'M12 2a10 10 0 100 20 10 10 0 000-20zm1 10.6l4 2.4-1 1.7-5-3V7h2v5.6z', brand:'#1A73E8', dot:false },
+      { name:'Weather', glyph:'M6.8 18h10.7a4 4 0 00.5-7.9A5.5 5.5 0 007.4 8.5 3.8 3.8 0 006.8 18z', brand:'#F9AB00', dot:false }
+    ];
+
+    const ADB_COMMANDS = [
+      { label:'Snappy 0.5× Animations (120Hz feel)', cmd:'adb shell settings put global window_animation_scale 0.5 && adb shell settings put global transition_animation_scale 0.5 && adb shell settings put global animator_duration_scale 0.5' },
+      { label:'Compact Display Density (More Grid Room)', cmd:'adb shell wm density 380' },
+      { label:'Reset Pixel 10a Default Density', cmd:'adb shell wm density reset' },
+      { label:'Open Pixel Wallpaper & Style Directly', cmd:'adb shell am start -n com.google.android.apps.wallpaper/.picker.CustomizationPickerActivity' }
+    ];
+
+    let state = {
+      activeTab: 'store',
+      category: 'All',
+      search: '',
+      theme: { ...PRESET_THEMES[0] },
+      customThemes: JSON.parse(localStorage.getItem('pixel10a_custom_themes') || '[]'),
+      launcher: {
+        grid: '4x5',
+        themedIcons: true,
+        showGlance: true,
+        showWeather: true,
+        showBattery: true,
+        showSearchBar: true,
+        showAiMode: true,
+        showLabels: true,
+        showDots: true,
+        dockPill: true
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const showToast = (msg) => {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    };
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const n = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function mixHex(h1, h2, t) {
+      const a = hexToRgb(h1), b = hexToRgb(h2);
+      const r = Math.round(a[0] + (b[0] - a[0]) * t);
+      const g = Math.round(a[1] + (b[1] - a[1]) * t);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      return '#' + [r, g, bl].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+    }
+    function luminance(hex) {
+      const [r, g, b] = hexToRgb(hex).map(v => {
+        v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function drawWallpaper(canvas, theme) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const base = theme.mode === 'amoled' ? '#040507'
+        : theme.mode === 'dark' ? mixHex('#0E1015', theme.secondary, 0.26)
+        : mixHex('#F6F7FB', theme.primary, 0.14);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, base);
+      bgGrad.addColorStop(1, theme.mode === 'amoled' ? '#020203' : mixHex(base, theme.secondary, theme.mode === 'light' ? 0.18 : 0.34));
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const style = theme.wallStyle || 'aurora';
+      if (style === 'aurora') {
+        const orbs = [
+          { x: w*0.18, y: h*0.20, r: w*0.72, c: theme.primary, a: theme.mode==='light'?0.48:0.55 },
+          { x: w*0.88, y: h*0.44, r: w*0.68, c: theme.secondary, a: theme.mode==='light'?0.42:0.58 },
+          { x: w*0.30, y: h*0.80, r: w*0.75, c: theme.accent, a: theme.mode==='light'?0.38:0.32 }
+        ];
+        orbs.forEach(o => {
+          const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+          g.addColorStop(0, o.c + Math.round(o.a * 255).toString(16).padStart(2,'0'));
+          g.addColorStop(1, o.c + '00');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+      } else if (style === 'blobs') {
+        ctx.save();
+        ctx.globalAlpha = theme.mode === 'light' ? 0.55 : 0.65;
+        ctx.fillStyle = theme.secondary;
+        ctx.beginPath(); ctx.ellipse(w*0.22, h*0.26, w*0.48, h*0.18, -0.35, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = theme.primary;
+        ctx.beginPath(); ctx.ellipse(w*0.78, h*0.56, w*0.46, h*0.20, 0.42, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = theme.accent;
+        ctx.globalAlpha = theme.mode === 'light' ? 0.35 : 0.28;
+        ctx.beginPath(); ctx.arc(w*0.3, h*0.82, w*0.38, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      } else if (style === 'horizon') {
+        const g = ctx.createRadialGradient(w*0.5, h*0.64, w*0.05, w*0.5, h*0.68, w*0.95);
+        g.addColorStop(0, theme.accent + 'DD');
+        g.addColorStop(0.32, theme.primary + 'AA');
+        g.addColorStop(0.68, theme.secondary + '44');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = theme.mode === 'light' ? mixHex('#FFFFFF', theme.primary, 0.08) : '#0B0C10AA';
+        ctx.beginPath();
+        ctx.moveTo(0, h*0.69);
+        ctx.quadraticCurveTo(w*0.5, h*0.62, w, h*0.69);
+        ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      } else if (style === 'rings') {
+        const cx = w*0.5, cy = h*0.42;
+        [0.85, 0.62, 0.43, 0.26].forEach((m, i) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, w * m * 0.72, 0, Math.PI * 2);
+          ctx.strokeStyle = i % 2 === 0 ? theme.primary : theme.accent;
+          ctx.globalAlpha = 0.14 + i * 0.12;
+          ctx.lineWidth = Math.max(2, w * 0.045 - i * 4);
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+      } else if (style === 'waves') {
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          const yBase = h * (0.28 + i * 0.17);
+          ctx.moveTo(0, yBase);
+          ctx.bezierCurveTo(w*0.33, yBase - h*0.09, w*0.66, yBase + h*0.09, w, yBase - h*0.03);
+          ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? theme.secondary : theme.primary;
+          ctx.globalAlpha = (theme.mode === 'light' ? 0.18 : 0.26) + i * 0.06;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, mixHex(base, theme.primary, 0.34));
+        g.addColorStop(0.55, base);
+        g.addColorStop(1, mixHex(base, theme.accent, 0.28));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      }
+
+      // Subtle tactile OLED grain dots
+      ctx.fillStyle = theme.mode === 'light' ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.025)';
+      const step = Math.round(w / 42);
+      for (let y = 0; y < h; y += step * 2) {
+        for (let x = ((y/step)%4===0 ? 0 : step); x < w; x += step * 2) {
+          ctx.fillRect(x, y, 1.5, 1.5);
+        }
+      }
+    }
+
+    function renderIconSVG(app, theme, themed, size = 22) {
+      const shapeCls = 'icon-shape-' + (theme.iconShape || 'circle');
+      const bg = themed
+        ? (theme.mode === 'light' ? mixHex(theme.primary, '#FFFFFF', 0.62) : mixHex(theme.secondary, '#14161D', 0.38))
+        : app.brand;
+      const fg = themed
+        ? (theme.mode === 'light' ? mixHex(theme.secondary, '#111111', 0.48) : mixHex(theme.accent, '#FFFFFF', 0.25))
+        : '#FFFFFF';
+      return { shapeCls, bg, fg, svg: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fg}"><path d="${app.glyph}"/></svg>` };
+    }
+
+    function renderClock(theme) {
+      const textCol = theme.mode === 'light' ? '#171A21' : '#F4F5F8';
+      const pillBg = theme.mode === 'light' ? 'rgba(255,255,255,0.68)' : 'rgba(20,22,28,0.52)';
+      const style = theme.clockStyle || 'stacked';
+      if (style === 'none') return '';
+      if (style === 'stacked') {
+        return `<div style="color:${textCol};text-align:center;line-height:0.88;font-weight:700;letter-spacing:-0.04em;text-shadow:0 6px 24px rgba(0,0,0,0.18)">
+          <div style="font-size:56px;color:${theme.mode==='light'?mixHex(theme.secondary,'#111',0.35):theme.accent}">10</div>
+          <div style="font-size:56px;color:${textCol}">08</div>
+        </div>`;
+      }
+      if (style === 'pill') {
+        return `<div style="background:${pillBg};backdrop-filter:blur(14px);border-radius:${theme.radius}px;border:1px solid ${theme.primary}44;padding:10px 22px;text-align:center;color:${textCol}">
+          <div style="font-size:32px;font-weight:700;letter-spacing:-0.03em;line-height:1">10:08</div>
+          <div style="font-size:10px;opacity:0.8;margin-top:3px">Pixel 10a · Material You</div>
+        </div>`;
+      }
+      if (style === 'minimal') {
+        return `<div style="color:${textCol};text-align:center">
+          <div style="font-size:44px;font-weight:300;letter-spacing:-0.02em;line-height:1">10:08</div>
+          <div style="font-size:10px;opacity:0.75;margin-top:3px;letter-spacing:0.12em;text-transform:uppercase">Tuesday · Dec 22</div>
+        </div>`;
+      }
+      return `<div style="width:94px;height:94px;border-radius:50%;background:${pillBg};border:2.5px solid ${theme.primary};backdrop-filter:blur(12px);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,0.2)">
+        <div style="width:3px;height:24px;background:${textCol};border-radius:2px;position:absolute;bottom:50%;transform-origin:bottom center;transform:rotate(-56deg)"></div>
+        <div style="width:2.5px;height:32px;background:${theme.accent};border-radius:2px;position:absolute;bottom:50%;transform-origin:bottom center;transform:rotate(48deg)"></div>
+        <div style="width:7px;height:7px;border-radius:50%;background:${theme.primary};position:relative;z-index:2"></div>
+      </div>`;
+    }
+
+    function renderPhone() {
+      const t = state.theme, l = state.launcher;
+      drawWallpaper($('wallpaperCanvas'), t);
+      $('dimOverlay').style.opacity = ((t.dim ?? 12) / 100).toFixed(2);
+      const isLight = t.mode === 'light';
+      const ink = isLight ? '#171A21' : '#F4F5F8';
+
+      $('statusBar').style.color = ink;
+      $('glanceWidget').style.display = l.showGlance ? 'block' : 'none';
+      $('glanceWidget').style.color = ink;
+      $('glanceWeather').style.display = l.showWeather ? 'inline' : 'none';
+      $('glanceBattery').style.display = l.showBattery ? 'inline' : 'none';
+      $('clockWidgetContainer').innerHTML = renderClock(t);
+      $('gesturePill').style.background = ink;
+      $('brandDot').style.background = `linear-gradient(135deg, ${t.primary}, ${t.secondary})`;
+
+      // Grid
+      const [cols, rows] = l.grid.split('x').map(Number);
+      const count = cols * 2;
+      const grid = $('homeGrid');
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      const iconSize = cols === 5 ? 36 : cols === 3 ? 46 : 41;
+      const glyphSize = cols === 5 ? 18 : cols === 3 ? 23 : 20;
+      grid.innerHTML = APPS.slice(4, 4 + Math.min(count, 8)).map(app => {
+        const ic = renderIconSVG(app, t, l.themedIcons, glyphSize);
+        return `<div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="relative flex items-center justify-center shadow-sm ${ic.shapeCls}" style="width:${iconSize}px;height:${iconSize}px;background:${ic.bg}">
+            ${ic.svg}
+            ${l.showDots && app.dot ? `<span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border" style="background:${t.accent};border-color:${isLight?'#fff':'#121316'}"></span>` : ''}
+          </div>
+          ${l.showLabels ? `<span class="text-[9.5px] leading-tight truncate w-full text-center font-medium" style="color:${ink};opacity:0.92">${app.name}</span>` : ''}
+        </div>`;
+      }).join('');
+
+      // Dock
+      const dock = $('dockContainer');
+      dock.style.background = l.dockPill ? (isLight ? 'rgba(255,255,255,0.45)' : 'rgba(18,20,26,0.45)') : 'transparent';
+      dock.style.backdropFilter = l.dockPill ? 'blur(14px)' : 'none';
+      dock.style.borderRadius = l.dockPill ? `${t.radius}px` : '0px';
+      dock.style.border = l.dockPill ? `1px solid ${isLight?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.1)'}` : 'none';
+      dock.innerHTML = APPS.slice(0, 4).map(app => {
+        const ic = renderIconSVG(app, t, l.themedIcons, 20);
+        return `<div class="flex justify-center">
+          <div class="relative flex items-center justify-center shadow-sm ${ic.shapeCls}" style="width:41px;height:41px;background:${ic.bg}">
+            ${ic.svg}
+            ${l.showDots && app.dot ? `<span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border" style="background:${t.accent};border-color:${isLight?'#fff':'#121316'}"></span>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      // Search bar
+      const sb = $('searchBar');
+      sb.style.display = l.showSearchBar ? 'flex' : 'none';
+      sb.style.borderRadius = `${Math.min(32, t.radius + 4)}px`;
+      sb.style.background = isLight ? 'rgba(255,255,255,0.82)' : 'rgba(24,27,34,0.72)';
+      sb.style.backdropFilter = 'blur(14px)';
+      sb.style.border = `1px solid ${isLight?'rgba(0,0,0,0.08)':t.primary+'35'}`;
+      sb.style.color = ink;
+      $('googleG').style.color = l.themedIcons ? t.primary : '#4285F4';
+      $('aiModeIcon').style.display = l.showAiMode ? 'block' : 'none';
+      $('aiModeIcon').style.color = t.primary;
+
+      $('previewThemeCaption').textContent = `${t.name} · ${t.mode.toUpperCase()} · ${l.grid}`;
+      renderIconsTab();
+      syncCreatorInputs();
+    }
+
+    function themeCardHTML(theme, removable = false) {
+      const active = state.theme.id === theme.id;
+      const isLight = theme.mode === 'light';
+      return `<div class="theme-card rounded-2xl overflow-hidden bg-[var(--card)] border ${active?'border-[var(--primary)] ring-2 ring-[var(--primary)]/30':'border-[var(--border)]'} flex flex-col">
+        <div class="h-32 relative overflow-hidden cursor-pointer" data-apply-id="${theme.id}" style="background:linear-gradient(145deg, ${theme.mode==='amoled'?'#040507':isLight?'#f4f6fb':'#12141a'} 10%, ${theme.secondary} 62%, ${theme.primary} 100%)">
+          <div class="absolute inset-0 flex flex-col justify-between p-3" style="color:${isLight?'#181b22':'#ffffff'}">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm" style="background:${isLight?'rgba(255,255,255,0.7)':'rgba(0,0,0,0.35)'}">${theme.mode.toUpperCase()}</span>
+              ${active ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">Active</span>` : ''}
+            </div>
+            <div class="flex items-end justify-between">
+              <span class="text-2xl font-bold tracking-tight leading-none" style="text-shadow:0 2px 10px rgba(0,0,0,0.22)">10:08</span>
+              <div class="flex gap-1">
+                <span class="w-4 h-4 rounded-full border border-white/40" style="background:${theme.primary}"></span>
+                <span class="w-4 h-4 rounded-full border border-white/40" style="background:${theme.secondary}"></span>
+                <span class="w-4 h-4 rounded-full border border-white/40" style="background:${theme.accent}"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${theme.name}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${theme.category} · ${theme.wallStyle}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${removable ? `<button data-delete-id="${theme.id}" class="px-2 py-1 rounded-full text-[11px] border border-[var(--border)] text-[var(--error)] hover:opacity-80 cursor-pointer">Del</button>` : ''}
+            <button data-apply-id="${theme.id}" class="px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${active?'bg-[var(--secondary)] text-[var(--secondary-foreground)]':'bg-[var(--primary)] text-[var(--primary-foreground)]'}">${active?'Applied':'Apply'}</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderStore() {
+      const cats = ['All', 'Material You', 'AMOLED', 'Minimal', 'Warm', 'Light'];
+      $('categoryChips').innerHTML = cats.map(c =>
+        `<button data-cat="${c}" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border transition ${state.category===c?'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent':'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">${c}</button>`
+      ).join('');
+      const q = state.search.trim().toLowerCase();
+      const filtered = PRESET_THEMES.filter(t => (state.category==='All' || t.category===state.category) && (!q || t.name.toLowerCase().includes(q) || t.wallStyle.includes(q)));
+      $('themesGrid').innerHTML = filtered.map(t => themeCardHTML(t)).join('') || `<p class="text-xs text-[var(--muted-foreground)] col-span-full py-6 text-center">No matching themes found.</p>`;
+
+      if (state.customThemes.length > 0) {
+        $('myThemesSection').classList.remove('hidden');
+        $('myThemesGrid').innerHTML = state.customThemes.map(t => themeCardHTML(t, true)).join('');
+      } else {
+        $('myThemesSection').classList.remove('hidden');
+        $('myThemesGrid').innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)] p-4 rounded-2xl border border-dashed border-[var(--border)] text-center">Create your first custom theme in the <b>Create Theme</b> tab or import a JSON theme file.</div>`;
+      }
+    }
+
+    function renderIconsTab() {
+      const t = state.theme;
+      const tones = [
+        { name:'Primary', hex:t.primary },
+        { name:'Secondary', hex:t.secondary },
+        { name:'Accent', hex:t.accent },
+        { name:'Surface', hex:t.mode==='amoled'?'#040507':t.mode==='light'?'#F6F7FB':mixHex('#0E1015',t.secondary,0.26) },
+        { name:'Container', hex:mixHex(t.primary, t.mode==='light'?'#FFFFFF':'#111318', 0.65) },
+        { name:'On-Surface', hex:t.mode==='light'?'#171A21':'#F4F5F8' }
+      ];
+      $('paletteStrip').innerHTML = tones.map(s => `
+        <button data-copy="${s.hex}" class="text-left rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:opacity-90 transition">
+          <div class="h-12" style="background:${s.hex}"></div>
+          <div class="p-2">
+            <div class="text-[11px] font-semibold">${s.name}</div>
+            <div class="text-[10px] font-mono text-[var(--muted-foreground)] uppercase">${s.hex}</div>
+          </div>
+        </button>`).join('');
+
+      $('toggleThemedIcons2').checked = state.launcher.themedIcons;
+      $('iconsGallery').innerHTML = APPS.map(app => {
+        const ic = renderIconSVG(app, t, state.launcher.themedIcons, 22);
+        return `<div class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-11 h-11 flex items-center justify-center shadow-sm ${ic.shapeCls}" style="background:${ic.bg}">${ic.svg}</div>
+          <span class="text-[11px] font-medium truncate w-full text-center">${app.name}</span>
+        </div>`;
+      }).join('');
+
+      const isLight = t.mode === 'light';
+      const wBg = isLight ? mixHex(t.primary, '#FFFFFF', 0.80) : mixHex(t.secondary, '#0E1016', 0.56);
+      const wInk = isLight ? '#181B22' : '#F4F5F8';
+      $('widgetShowcase').innerHTML = `
+        <div class="p-4 flex items-center justify-between border border-[var(--border)]" style="background:${wBg};color:${wInk};border-radius:${t.radius}px">
+          <div>
+            <div class="text-xs opacity-80">PixelTheme Clock Widget</div>
+            <div class="text-3xl font-bold tracking-tight leading-tight mt-0.5">10:08</div>
+            <div class="text-[11px] opacity-75">Tue, Dec 22 · ${t.name}</div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:${t.primary};color:${luminance(t.primary)>0.45?'#111':'#fff'}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 10.6l4 2.4-1 1.7-5-3V7h2v5.6z"/></svg>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between border border-[var(--border)]" style="background:${wBg};color:${wInk};border-radius:${t.radius}px">
+          <div>
+            <div class="text-xs opacity-80">At a Glance Pill Widget</div>
+            <div class="text-lg font-bold mt-0.5">Tue, Dec 22</div>
+            <div class="text-xs opacity-80">☀ 24°C · Battery 86% · Ready</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background:${t.accent};color:${luminance(t.accent)>0.45?'#111':'#fff'}">Live Sync</span>
+        </div>`;
+    }
+
+    function syncCreatorInputs() {
+      const t = state.theme;
+      $('customName').value = t.name;
+      $('colorPrimary').value = t.primary; $('hexPrimary').textContent = t.primary;
+      $('colorSecondary').value = t.secondary; $('hexSecondary').textContent = t.secondary;
+      $('colorAccent').value = t.accent; $('hexAccent').textContent = t.accent;
+      $('wallStyle').value = t.wallStyle;
+      $('clockStyle').value = t.clockStyle;
+      $('cornerRadius').value = t.radius; $('radiusVal').textContent = t.radius + 'dp';
+      $('dimSlider').value = t.dim ?? 12; $('dimVal').textContent = (t.dim ?? 12) + '%';
+
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const active = b.dataset.mode === t.mode;
+        b.className = 'mode-btn py-2 rounded-xl border font-semibold cursor-pointer ' + (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]');
+      });
+      document.querySelectorAll('.shape-btn').forEach(b => {
+        const active = b.dataset.shape === t.iconShape;
+        b.className = 'shape-btn px-3 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ' + (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]');
+      });
+      document.querySelectorAll('.grid-btn').forEach(b => {
+        const active = b.dataset.grid === state.launcher.grid;
+        b.className = 'grid-btn py-2 rounded-xl border font-semibold cursor-pointer ' + (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]');
+      });
+    }
+
+    function renderStaticControls() {
+      $('seedSwatches').innerHTML = SEED_SWATCHES.map((s, i) => `
+        <button data-seed="${i}" class="swatch-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[var(--background)] border border-[var(--border)] cursor-pointer text-xs">
+          <span class="w-3.5 h-3.5 rounded-full" style="background:${s.p}"></span>
+          <span>${s.label}</span>
+        </button>`).join('');
+
+      const shapes = ['circle', 'squircle', 'rounded', 'teardrop', 'pill'];
+      $('iconShapeButtons').innerHTML = shapes.map(sh => `<button data-shape="${sh}" class="shape-btn capitalize">${sh}</button>`).join('');
+
+      const toggleDefs = [
+        { key:'themedIcons', title:'Themed Icons (Monet)', desc:'Monochrome Material You icons' },
+        { key:'showGlance', title:'At a Glance Widget', desc:'Top date, weather & battery row' },
+        { key:'showWeather', title:'Weather in Glance', desc:'Show temperature & location' },
+        { key:'showBattery', title:'Battery in Glance', desc:'Live battery % chip' },
+        { key:'showSearchBar', title:'Bottom Search Bar', desc:'Pixel Launcher bottom pill' },
+        { key:'showAiMode', title:'AI Mode Shortcut', desc:'Sparkle shortcut inside search bar' },
+        { key:'showLabels', title:'App Icon Labels', desc:'Show app names under icons' },
+        { key:'showDots', title:'Notification Dots', desc:'Show themed unread dots' },
+        { key:'dockPill', title:'Glass Dock Pill', desc:'Translucent pill behind dock row' }
+      ];
+      $('launcherToggles').innerHTML = toggleDefs.map(td => `
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+          <div>
+            <div class="font-semibold">${td.title}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">${td.desc}</div>
+          </div>
+          <input type="checkbox" data-toggle="${td.key}" ${state.launcher[td.key]?'checked':''} class="accent-[var(--primary)] w-4 h-4 shrink-0" />
+        </label>`).join('');
+
+      $('adbList').innerHTML = ADB_COMMANDS.map((item, i) => `
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold">${item.label}</div>
+            <code class="text-[11px] text-[var(--code-foreground)] break-all font-mono">${item.cmd}</code>
+          </div>
+          <button data-copy="${item.cmd.replace(/"/g,'&quot;')}" class="px-3 py-1 rounded-full text-xs font-semibold border border-[var(--border)] shrink-0 cursor-pointer hover:opacity-80">Copy</button>
+        </div>`).join('');
+    }
+
+    function setTab(name) {
+      state.activeTab = name;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === name;
+        b.className = 'tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition ' +
+          (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+      });
+    }
+
+    // Event bindings
+    document.addEventListener('click', e => {
+      const tab = e.target.closest('.tab-btn');
+      if (tab) return setTab(tab.dataset.tab);
+
+      const cat = e.target.closest('[data-cat]');
+      if (cat) { state.category = cat.dataset.cat; return renderStore(); }
+
+      const applyEl = e.target.closest('[data-apply-id]');
+      if (applyEl) {
+        const found = [...PRESET_THEMES, ...state.customThemes].find(t => t.id === applyEl.dataset.applyId);
+        if (found) {
+          state.theme = { ...found };
+          renderPhone(); renderStore();
+          showToast(`Applied "${found.name}" to Pixel 10a preview`);
+        }
+        return;
+      }
+
+      const delEl = e.target.closest('[data-delete-id]');
+      if (delEl) {
+        state.customThemes = state.customThemes.filter(t => t.id !== delEl.dataset.deleteId);
+        localStorage.setItem('pixel10a_custom_themes', JSON.stringify(state.customThemes));
+        renderStore(); showToast('Custom theme deleted');
+        return;
+      }
+
+      const seed = e.target.closest('[data-seed]');
+      if (seed) {
+        const sw = SEED_SWATCHES[seed.dataset.seed];
+        state.theme.primary = sw.p; state.theme.secondary = sw.s; state.theme.accent = sw.a;
+        state.theme.id = 'custom-live';
+        return renderPhone();
+      }
+
+      const mode = e.target.closest('.mode-btn');
+      if (mode) { state.theme.mode = mode.dataset.mode; state.theme.id = 'custom-live'; return renderPhone(); }
+
+      const shape = e.target.closest('.shape-btn');
+      if (shape) { state.theme.iconShape = shape.dataset.shape; return renderPhone(); }
+
+      const gridBtn = e.target.closest('.grid-btn');
+      if (gridBtn) { state.launcher.grid = gridBtn.dataset.grid; return renderPhone(); }
+
+      const copyEl = e.target.closest('[data-copy]');
+      if (copyEl) {
+        navigator.clipboard?.writeText(copyEl.dataset.copy).catch(() => {});
+        showToast('Copied: ' + (copyEl.dataset.copy.length > 28 ? copyEl.dataset.copy.slice(0,28)+'…' : copyEl.dataset.copy));
+      }
+    });
+
+    $('themeSearch').addEventListener('input', e => { state.search = e.target.value; renderStore(); });
+    $('customName').addEventListener('input', e => { state.theme.name = e.target.value || 'Custom Theme'; $('previewThemeCaption').textContent = `${state.theme.name} · ${state.theme.mode.toUpperCase()} · ${state.launcher.grid}`; });
+    ['Primary', 'Secondary', 'Accent'].forEach(k => {
+      $('color' + k).addEventListener('input', e => {
+        state.theme[k.toLowerCase()] = e.target.value;
+        state.theme.id = 'custom-live';
+        renderPhone();
+      });
+    });
+    $('wallStyle').addEventListener('change', e => { state.theme.wallStyle = e.target.value; renderPhone(); });
+    $('clockStyle').addEventListener('change', e => { state.theme.clockStyle = e.target.value; renderPhone(); });
+    $('cornerRadius').addEventListener('input', e => { state.theme.radius = Number(e.target.value); renderPhone(); });
+    $('dimSlider').addEventListener('input', e => { state.theme.dim = Number(e.target.value); renderPhone(); });
+    $('toggleThemedIcons2').addEventListener('change', e => {
+      state.launcher.themedIcons = e.target.checked;
+      const box = document.querySelector('[data-toggle="themedIcons"]');
+      if (box) box.checked = e.target.checked;
+      renderPhone();
+    });
+    $('launcherToggles').addEventListener('change', e => {
+      const k = e.target.dataset.toggle;
+      if (k) { state.launcher[k] = e.target.checked; renderPhone(); }
+    });
+
+    $('btnSaveTheme').addEventListener('click', () => {
+      const saved = { ...state.theme, id: 'custom-' + Date.now(), category: 'Custom' };
+      state.customThemes.unshift(saved);
+      localStorage.setItem('pixel10a_custom_themes', JSON.stringify(state.customThemes));
+      state.theme = { ...saved };
+      renderStore(); renderPhone();
+      showToast(`Saved "${saved.name}" to My Themes!`);
+    });
+
+    $('btnApplyToast').addEventListener('click', () => {
+      showToast(`"${state.theme.name}" ready! Use the Android APK to apply to Pixel 10a`);
+    });
+
+    $('btnDownloadWall').addEventListener('click', () => {
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 1080; exportCanvas.height = 2424;
+      drawWallpaper(exportCanvas, state.theme);
+      if (state.theme.dim > 0) {
+        const ec = exportCanvas.getContext('2d');
+        ec.fillStyle = `rgba(0,0,0,${(state.theme.dim/100).toFixed(2)})`;
+        ec.fillRect(0, 0, 1080, 2424);
+      }
+      const a = document.createElement('a');
+      a.download = `${state.theme.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-pixel10a-1080x2424.png`;
+      a.href = exportCanvas.toDataURL('image/png');
+      a.click();
+      showToast('Downloaded 1080×2424 Pixel 10a wallpaper!');
+    });
+
+    $('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ theme: state.theme, launcher: state.launcher }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.download = `${state.theme.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-theme.json`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      showToast('Exported theme JSON');
+    });
+
+    $('btnImportJson').addEventListener('click', () => $('importJsonInput').click());
+    $('importJsonInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          const th = parsed.theme || parsed;
+          if (!th.primary || !th.name) throw new Error('Invalid');
+          th.id = 'custom-' + Date.now(); th.category = 'Custom';
+          state.customThemes.unshift(th);
+          localStorage.setItem('pixel10a_custom_themes', JSON.stringify(state.customThemes));
+          state.theme = { ...th };
+          if (parsed.launcher) state.launcher = { ...state.launcher, ...parsed.launcher };
+          renderStaticControls(); renderStore(); renderPhone();
+          showToast(`Imported "${th.name}"`);
+        } catch { showToast('Invalid theme JSON file'); }
+      };
+      r.readAsText(f);
+    });
+
+    // Init
+    renderStaticControls();
+    setTab('store');
+    renderStore();
+    renderPhone();
+  </script>
+</body>
+</html>
