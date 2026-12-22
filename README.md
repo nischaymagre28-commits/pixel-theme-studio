@@ -4,7 +4,7 @@ Native Android Theme Store, Custom Theme Creator, and Official Pixel Launcher Se
 
 ## Files & Downloads
 
-- **Installable APK**: Download `PixelThemeStudio-pixel10a.apk` from the [GitHub Releases](https://github.com/nischaymagre28-commits/pixel-theme-studio/releases) page
+- **Installable APK (57 KB)**: [Download `PixelThemeStudio-pixel10a.apk`](https://raw.githubusercontent.com/nischaymagre28-commits/pixel-theme-studio/main/releases/PixelThemeStudio-pixel10a.apk) (also see [GitHub Releases](https://github.com/nischaymagre28-commits/pixel-theme-studio/releases))
 - **Interactive Web Preview**: [`preview/index.html`](preview/index.html) (open in any browser to test themes, creator studio, and launcher settings)
 - **Source Code**: `app/src/main/java/com/pixeltheme/studio/`
   - `MainActivity.java` — Material 3 Expressive UI with Store, Create, Icons & Widgets, and Launcher Settings tabs (live dynamic re-theming)
